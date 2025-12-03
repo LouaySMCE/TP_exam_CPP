@@ -1,0 +1,1 @@
+g++ -o main main.cpp Animal.cpp Mammal.cpp Bird.cpp Reptile.cpp Zoo.cpp -std=c++11

@@ -1,0 +1,44 @@
+#ifndef KNNSTRING_H
+#define KNNSTRING_H
+
+#include "KNN.h"
+#include <vector>
+#include <string>
+#include <algorithm>
+
+class KNNString : public KNN<std::vector<std::string>> {
+public:
+    // levenshteindistance implementation
+    int levenshteinDistance(const std::string& s1, const std::string& s2) const {
+        const std::size_t len1 = s1.size(), len2 = s2.size();
+        std::vector<std::vector<unsigned int>> d(len1 + 1, std::vector<unsigned int>(len2 + 1));
+
+        d[0][0] = 0;
+        for(unsigned int i = 1; i <= len1; ++i) d[i][0] = i;
+        for(unsigned int i = 1; i <= len2; ++i) d[0][i] = i;
+
+        for(unsigned int i = 1; i <= len1; ++i)
+            for(unsigned int j = 1; j <= len2; ++j)
+                d[i][j] = std::min({ d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (s1[i - 1] == s2[j - 1] ? 0 : 1) });
+        
+        return d[len1][len2];
+    }
+
+public:
+    // Constructors
+    KNNString(int k) : KNN<std::vector<std::string>>(k) {}
+
+    // Destructor
+    ~KNNString() {}
+
+    // similarityMeasure implementation
+    double similarityMeasure(const std::vector<std::string>& a, const std::vector<std::string>& b) const override {
+        double total_distance = 0;
+        for (size_t i = 0; i < a.size(); ++i) {
+            total_distance += levenshteinDistance(a[i], b[i]);
+        }
+        return total_distance;
+    }
+};
+
+#endif // KNNSTRING_H
